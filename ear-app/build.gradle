@@ -1,0 +1,68 @@
+plugins {
+    id 'ear'
+    id 'java'
+    id 'application'
+    id 'org.springframework.boot' version '3.5.3'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'org.example'
+version = '1.0-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+application {
+    mainClass = 'org.example.SpringBootEarApp'
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://repo.spring.io/milestone' }
+    maven { url = 'https://repo.spring.io/snapshot' }
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-logging'
+
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+
+    testImplementation platform('org.junit:junit-bom:5.10.0')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+
+//    deploy project(path: ':war-app', configuration: 'archives')
+//    deploy project(path: ':ejb-app')
+
+    earlib 'org.springframework:spring-core:6.2.11'
+    earlib 'org.springframework:spring-web:6.2.11'
+}
+
+test {
+    useJUnitPlatform()
+}
+
+ear {
+    archiveFileName = 'spring-boot-ear-app.ear'
+    libDirName 'APP-INF/lib'
+
+    deploymentDescriptor {
+        version = '9'
+        displayName = 'Enterprise Application'
+        description = 'Spring Boot EAR example'
+
+        module('web-app.war', 'web')
+        module('ejb-app.jar', 'ejb')
+
+        initializeInOrder = true
+    }
+}
+
+jar {
+    enabled = false
+}
